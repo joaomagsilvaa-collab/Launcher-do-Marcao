@@ -1,0 +1,12 @@
+﻿/dist/
+/Dados/
+/Cache/
+/Registros/
+/Fotos/
+*.exe
+*.dll
+*.zip
+*.log
+Preferencias.txt
+*.pdb
+Apoio.txt
