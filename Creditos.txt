@@ -1,10 +1,10 @@
-Launcher do Marcão • 2.1.1
+Launcher do Marcão • 2.2.0
 Interface independente para Clancy. O nome dos projetos abaixo indica a origem ou referência, sem sugerir parceria.
 
-Clancy 1.8.2 — motor, opções de processo e referência para os hashes do instalador
+Clancy 1.8.2 — motor, opções de processo e referência para os hashes dos componentes
 https://github.com/ka1qux/clancy-larp/releases/tag/v1.8.2
 https://github.com/ka1qux/clancy-larp/blob/v1.8.2/apps/clancy-launcher/src/deps.rs
-O instalador mantém LICENSE e NOTICE do Clancy. Fonte sob GPL-3.0-or-later.
+O launcher mantém LICENSE e NOTICE do Clancy. Fonte sob GPL-3.0-or-later.
 
 MiniXS e MiniXS Launcher — organização dos ajustes, memória e perfis
 https://github.com/Androtim/MiniXS

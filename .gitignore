@@ -10,3 +10,8 @@
 Preferencias.txt
 *.pdb
 Apoio.txt
+Launchers.txt
+/bin/
+/Motor.tmp-*/
+*.bak
+*.anterior

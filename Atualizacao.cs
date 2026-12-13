@@ -12,7 +12,7 @@ partial class Marcao {
  public class Release {public string tag_name{get;set;} public Asset[] assets{get;set;}}
  class Client:WebClient {
   protected override WebRequest GetWebRequest(Uri uri){var r=base.GetWebRequest(uri);r.Timeout=12000;return r;}
-  public Client(){Headers["User-Agent"]="Launcher-Marcao/2.1.1";}
+  public Client(){Headers["User-Agent"]="Launcher-Marcao/2.2.0";}
  }
  bool checking,installing,resetMenu;
  public static bool Verified(byte[] bytes,string digest){
@@ -22,7 +22,7 @@ partial class Marcao {
   using(var web=new Client()){
    web.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
    string manifest=web.DownloadString("https://github.com/"+Repo+"/releases/latest/download/SHA256SUMS.txt");
-   var version=Regex.Match(manifest,@"(?im)^[a-f0-9]{64} +Instalar-Launcher-do-Marcao-(\d+\.\d+\.\d+)\.exe\r?$");
+   var version=Regex.Match(manifest,@"(?im)^[a-f0-9]{64} +Launcher-Marcao-(\d+\.\d+\.\d+)-portatil\.zip\r?$");
    var hash=Regex.Match(manifest,@"(?im)^([a-f0-9]{64}) +Launcher-Marcao\.exe\r?$");
    if(!version.Success||!hash.Success)throw new InvalidDataException();
    string tag="v"+version.Groups[1].Value;
@@ -30,12 +30,12 @@ partial class Marcao {
   }
  }
  async void Updates(bool manual){
-  if(checking||v.busy)return;
+  if(checking||v.busy||v.fetching)return;
   checking=true;
   try{
    if(manual){v.note="Consultando GitHub…";Invalidate();}
    var rel=await Task.Run(()=>Latest());
-   if(IsDisposed||v.busy)return;
+   if(IsDisposed||v.busy||v.fetching)return;
    Version next;
    if(!Version.TryParse(rel.tag_name.TrimStart('v'),out next))throw new InvalidDataException();
    if(next<=System.Reflection.AssemblyName.GetAssemblyName(Application.ExecutablePath).Version){if(manual)v.note="Versão atualizada";return;}
