@@ -1,4 +1,4 @@
-﻿Launcher do Marcão • 2.0.0
+Launcher do Marcão • 2.1.0
 Interface independente para Clancy. O nome dos projetos abaixo indica a origem ou referência, sem sugerir parceria.
 
 Clancy 1.8.2 — motor, opções de processo e referência para os hashes do instalador
@@ -26,3 +26,6 @@ NVIDIA DLSS 310.9.16
 https://github.com/NVIDIA/DLSS/tree/v310.9.16
 
 Cada componente tem suas próprias condições de uso. Não há vínculo com os projetos ou fabricantes citados.
+
+SDL 3.4.22 para controles, sem alterações. Licença em bin\sdl\LICENSE.txt após iniciar o motor.
+https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22

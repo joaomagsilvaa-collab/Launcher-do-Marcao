@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Windows.Forms;
 using System.Reflection;
 [assembly:AssemblyTitle("Instalar Launcher do Marcão")]
-[assembly:AssemblyVersion("2.0.0.0")]
+[assembly:AssemblyVersion("2.1.0.0")]
 class Setup:Form{
  const string app="Launcher do Marcão";
  TextBox path=new TextBox();Label status=new Label();Button go=new Button(),browse=new Button();CheckBox shortcut=new CheckBox(),nv=new CheckBox();bool running;
@@ -71,7 +71,7 @@ class Setup:Form{
  public Setup(){
   Text="Instalar "+app;ClientSize=new Size(590,407);BackColor=Color.FromArgb(20,20,22);ForeColor=Color.White;Font=new Font("Segoe UI",10);
   MaximizeBox=false;FormBorderStyle=FormBorderStyle.FixedDialog;StartPosition=FormStartPosition.CenterScreen;
-  Caption("LAUNCHER DO MARCÃO",21,43,28,Color.Coral);Caption("Instalar para este usuário   /   Windows x64   /   2.0.0",67,28,15,Color.White);
+  Caption("LAUNCHER DO MARCÃO",21,43,28,Color.Coral);Caption("Instalar para este usuário   /   Windows x64   /   2.1.0",67,28,15,Color.White);
   Caption("O instalador baixa Clancy, DirectX, FSR e XeSS das fontes oficiais. O jogo não está incluído. Selecione uma pasta nova.",103,48,14,Color.Silver);
   path.SetBounds(30,157,430,30);path.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs",app);
   browse.SetBounds(467,155,92,31);browse.Text="Alterar";browse.FlatStyle=FlatStyle.Flat;

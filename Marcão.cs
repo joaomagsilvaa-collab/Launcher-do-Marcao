@@ -12,7 +12,7 @@ using System.Text;
 using System.Reflection;
 [assembly:AssemblyTitle("Launcher do Marcão")]
 [assembly:AssemblyProduct("Launcher do Marcão")]
-[assembly:AssemblyVersion("2.0.0.0")]
+[assembly:AssemblyVersion("2.1.0.0")]
 class Hardware {
  public string gpu="GPU não identificada",cpu="Processador",vendor="Outra"; public int ram,mb;
  public bool Intel {get{return vendor=="Intel";}}
@@ -46,7 +46,7 @@ class Hardware {
   return h;
  }
 }
-class Config {
+partial class Config {
  public static string root=AppDomain.CurrentDomain.BaseDirectory;
  public static string PathAt(string p){return Path.Combine(root,p);}
  public string game="";
@@ -72,10 +72,10 @@ class Config {
  public int preset=1, photo=0, rate=2; public bool intel=true,overlay=false,skip=true,fast=true,full=true;
  public string[] names={"Desempenho","Equilibrado","Qualidade","Máxima"};
  public string[] modes={"FSR Balanceado","FSR Qualidade","FSR Ultra Qualidade","FSR 100% • Series X"};
- public string[] caps={"30","40","60"};
+ public string[] caps={"30","40","60","120","240"};
  public int res=0, fsr=-1,tex=-1,sharp=0,version=0,streamId=-1,cardId=-1,keepId=-1,stats=0,ev=4;
  public bool sync=false,hdr=false,lag=false;
- public string[] sizes={"1920x1080","1664x936","1600x900","1280x720","2560x1440"};
+ public string[] sizes={"1920x1080","1664x936","1600x900","1280x720","2560x1440","3840x2160","3440x1440","2560x1080","3840x1600","5120x2160","5120x1440","3840x1080"};
  public string Resolution {get{return sizes[res].Replace("x"," × ");}}
  public int mode {get{return fsr<0?preset:fsr;}}
  public int texture {get{return tex<0?(preset==0?1:0):tex;}}
@@ -94,14 +94,14 @@ class Config {
  public int Step(int x,int count,int delta){return (x+count+delta)%count;}
  public void Adjust(int id,int d){
  switch(id){
- case 100:res=Step(res,5,d);break;
+ case 100:res=Step(res,sizes.Length,d);break;
  case 101:fsr=Step(mode,4,d);break;
  case 102:sharp=Step(sharp,11,d);break;
  case 103:int selected=Step(Dlss?3:version,hw.Rtx?4:3,d);dlss=selected==3;version=dlss?0:selected;break;
  case 104:ev=Step(ev,9,d);break;
  case 105:hdr=!hdr;break;
  case 106:intel=!intel;break;
- case 107:rate=Step(rate,3,d);break;
+ case 107:rate=Step(rate,caps.Length,d);break;
  case 108:sync=!sync;break;
  case 109:full=!full;break;
  case 110:stats=Step(stats,3,d);overlay=stats!=0;break;
@@ -120,7 +120,7 @@ class Config {
  }}
  public string Extras(){return string.Join(",",new[]{res,fsr,tex,sharp,version,streamId,cardId,keepId,stats,ev,sync?1:0,hdr?1:0,lag?1:0});}
  public void Restore(string data){
- string[] a=data.Split(',');int[] max={4,3,2,10,2,3,3,3,2,8,1,1,1};int[] v=new int[13];
+ string[] a=data.Split(',');int[] max={sizes.Length-1,3,2,10,2,3,3,3,2,8,1,1,1};int[] v=new int[13];
  if(a.Length!=13)return;
  for(int i=0;i<13;i++)if(!int.TryParse(a[i],out v[i])||v[i]>max[i]||v[i]<((i==1||i==2||(i>=5&&i<=7))?-1:0))return;
  res=v[0];fsr=v[1];tex=v[2];sharp=v[3];version=v[4];streamId=v[5];cardId=v[6];keepId=v[7];stats=v[8];overlay=stats!=0;ev=v[9];sync=v[10]==1;hdr=v[11]==1;lag=v[12]==1;
@@ -132,7 +132,7 @@ class Config {
   int n;
   if(int.TryParse(t[0],out n)&&n>=0&&n<4)preset=n;
   if(int.TryParse(t[1],out n)&&n>=0&&n<3)photo=n;
-  if(int.TryParse(t[2],out n)&&n>=0&&n<3)rate=n;
+  if(int.TryParse(t[2],out n)&&n>=0&&n<caps.Length)rate=n;
   intel=t[3]=="1";overlay=t[4]=="1";skip=t[5]=="1";fast=t[6]=="1";full=t[7]=="1";
   if(Directory.Exists(t[8]))Pick(t[8]);stats=overlay?1:0;if(t.Length>9)Restore(t[9]);if(t.Length>10)MoreRead(t[10]);
  }
@@ -159,7 +159,7 @@ class Config {
   var e=p.EnvironmentVariables;
   foreach(string k in e.Keys.Cast<string>().ToArray())if(k.StartsWith("CLANCY_",StringComparison.OrdinalIgnoreCase))e.Remove(k);
   Action<string,string> set=(k,v)=>e["CLANCY_"+k]=v;
-  set("GAME_DIR",game);set("CACHE_DIR",PathAt("Cache"));set("DATA_DIR",PathAt("Dados"));
+  set("SDL_PATH",PathAt(@"bin\sdl"));set("GAME_DIR",game);set("CACHE_DIR",PathAt("Cache"));set("DATA_DIR",PathAt("Dados"));
   set("FSR_PATH",PathAt(@"bin\fsr"));set("SHADER_REPLACE",PathAt(@"bin\shader-replace"));
   set("UPSCALER",Dlss?"dlss":"fsr");if(Dlss)set("DLSS_PATH",PathAt(@"bin\dlss"));
   set("CONTROLS",new[]{"auto","mnk","pad"}[controls]);set("PROMPTS",new[]{"auto","keys","xbox","playstation","nintendo"}[prompts]);
@@ -245,7 +245,7 @@ class Surface {
  for(int i=0;i<3;i++){int x=260+i*131;Hit(70+i,x,115,123,50);T(tabs[i],x,116,123,43,16,i==tab?orange:Hot(70+i)?white:grey,true,true);if(i==tab)R(x,162,123,3,orange,1);}
  T(c.mode==3?"Series X   /   100%":"Series S   /   "+c.ModeName,765,116,248,42,13,c.mode==3?orange:grey,true,true);
  if(tab==0){
- ControlRow(0,100,"Resolução de saída","Resolução interna estimada em "+c.Internal+" pixels.",c.Resolution);
+ ControlRow(0,100,"Resolução de saída","F10 salva a saída para o próximo início. Interna ≈ "+c.Internal+".",c.Resolution);
  ControlRow(1,101,c.Dlss?"Escala do DLSS":"Escala do FSR",c.mode==3?"Series X exige mais VRAM e usa alinhamento de 16 pixels.":"Escalas menores reduzem a resolução interna.",new[]{"Balanceado","Qualidade","Ultra Qualidade","100% · Series X"}[c.mode]);
  ControlRow(2,102,"Nitidez","Aumente aos poucos para evitar contornos artificiais.",c.sharp==0?"Desativada":(c.sharp*10)+"%");
  ControlRow(3,103,"Reconstrução de imagem",c.hw.Rtx?"DLSS para GeForce RTX ou FSR.":"A seleção automática usa a versão disponível do FSR.",c.Dlss?"NVIDIA DLSS":new[]{"FSR automático","FSR 3.1","FSR 4"}[c.version]);
@@ -284,7 +284,7 @@ class Surface {
  T(nav[i],67,y-1,136,45,15,i==page?orange:white,i==page);}
  R(27,489,163,1,line);T("SEU COMPUTADOR",25,506,184,24,11,dim,true);
  T(c.hw.gpu,25,536,190,24,14,white,true);T(c.hw.cpu,25,562,186,22,13,grey);T(c.hw.Summary,25,586,190,22,11,grey);
- T("MARCÃO   /   2.0.0",25,642,178,25,12,dim,true);
+ T("MARCÃO   /   2.1.0",25,642,178,25,12,dim,true);
  T("Launcher do Marcão",254,0,340,47,14,grey,true);
  Hit(90,966,0,47,47);Hit(91,1013,0,47,47);
  if(Hot(90))R(966,0,47,47,line);if(Hot(91))R(1013,0,47,47,"A13727");
@@ -333,22 +333,22 @@ class Surface {
  Row(3,"Pipelines residentes","Até "+c.keep,"Limite de retenção na memória para este perfil.",-1);
  Row(4,"Cache de compilação","Abrir cache","O cache é exclusivo deste launcher. A primeira vez pode demorar.",51);
  }else if(page==5){
- Header("Controles e jogo","Os ajustes entram em vigor na próxima partida.");
- ControlRow(0,117,"Dispositivo de entrada","Automático segue o dispositivo usado.",c.inputs[c.controls]);
- ControlRow(1,118,"Ícones de botões","Escolha os símbolos mostrados durante a partida.",c.buttons[c.prompts]);
+ Header("Controles e jogo","No jogo, F10 abre o menu. Use o direcional, A ou ✕ para escolher e B ou ○ para voltar.");
+ ControlRow(0,117,"Dispositivo de entrada","Automático acompanha o teclado ou o controle em uso.",c.inputs[c.controls]);
+ ControlRow(1,118,"Ícones de botões","Automático identifica Xbox, PlayStation ou Nintendo.",c.buttons[c.prompts]);
  ControlRow(2,119,"Tamanho do radar","Escala experimental do radar no canto da tela.",c.hudSizes[c.hud]);
  ControlRow(3,120,"Câmera em primeira pessoa","Requer a versão 1.0.2.1 do jogo. Atalho F7.",On(c.first),false);
  ControlRow(4,121,"Correção do clima","Experimental. Use se o clima parar de mudar.",On(c.weather),false);
  ControlRow(5,122,"Idioma do motor","Altera os menus do Clancy, sem mudar o idioma do jogo.",c.langs[c.language]);
  }else if(page==6){
- Header("Sobre o launcher","Versão 2.0.0   /   Windows x64   /   Confira os requisitos de DirectX 12 do Clancy.");
+ Header("Sobre o launcher","Versão 2.1.0   /   Windows x64   /   Confira os requisitos de DirectX 12 do Clancy.");
  Row(0,"João Pedro","@joao.pedromag","Desenvolvedor do Launcher do Marcão  •  Instagram",84);
  Row(1,"Apoiar via Pix",pix==""?"Pedir pelo Instagram":showPix?"Copiar chave":"Mostrar chave",pix==""?"Contribuição opcional. Peça a chave ao desenvolvedor.":showPix?pix:"Confira o destinatário no aplicativo do banco antes de pagar.",85);
  Row(2,"Clancy 1.8.2","Ver projeto","Motor de compatibilidade e compilação de pipelines.",80);
  Row(3,"Inspirações e créditos","Ver créditos","MiniXS Launcher, Sherex AMD e LarpCity.",82);
  Row(4,"Instalar neste computador","Instalar launcher","Instalação por usuário, com atalho opcional na área de trabalho.",83);
  }else{
- Header("Ajustes","Os dados do Launcher do Marcão ficam separados da instalação original.");
+ Header("Ajustes","Busca automática de versões ao abrir. A instalação pede confirmação.");Btn(86,"Ver atualizações",820,70,190,43);
  Row(0,"Pasta do jogo","Selecionar pasta",c.game==""?"Escolha a pasta que contém game_scarlett_master.exe.":c.game,40);
  Row(1,"Pular introdução",c.skip?"Ativado":"Desativado","Mantém as cenas do modo história.",35);
  Row(2,"Dados e saves","Abrir pasta","Pasta própria. Os saves de outros launchers não são importados.",52);
@@ -364,7 +364,7 @@ class Surface {
  }
 }
 
-class Marcao:Form{
+partial class Marcao:Form{
  Surface v=new Surface();float scale;Process proc;StreamWriter log;object sync=new object();Timer tick=new Timer();DateTime start;Point down;bool dragging;int pressed=-1;
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [STAThread] static int Main(string[] args){
@@ -403,7 +403,7 @@ class Marcao:Form{
      if(check.Extras()!=u.Extras()||before.Arguments==after.Arguments&&!after.EnvironmentVariables.Keys.Cast<string>().Any(k=>k.StartsWith("CLANCY_")&&before.EnvironmentVariables[k]!=after.EnvironmentVariables[k]))throw new Exception("Ajuste "+j);
     }
     u.Recommended();if(u.Internal!="1280 × 720"||u.card!=6400||!u.intel)throw new Exception("Perfil");
-    report.Add("23 controles e preferências OK");File.WriteAllLines(Path.Combine(args[1],"teste.txt"),report);return 0;
+    Config.PreparePad(Path.Combine(args[1],"sdl"));MenuTest(args[1]);report.Add("F10, controles automáticos, persistência e SHA-256 OK");report.Add("23 controles e preferências OK");File.WriteAllLines(Path.Combine(args[1],"teste.txt"),report);return 0;
    }catch(Exception ex){File.WriteAllText(Path.Combine(args[1],"teste.txt"),ex.ToString());return 1;}
   }
   SetProcessDPIAware();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
@@ -417,7 +417,7 @@ class Marcao:Form{
   ClientSize=new Size((int)(1060*scale),(int)(700*scale));Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   try{v.c.Read();}catch{v.note="Falha ao ler preferências";}v.LoadPic();UpdateInfo();
   tick.Interval=1300;tick.Tick+=(s,e)=>{if(v.busy){v.note=(v.preparing?"Preparação":"Partida")+"  •  "+(DateTime.Now-start).ToString(@"hh\:mm\:ss");Invalidate();}else if(v.page==3){UpdateInfo();Invalidate();}};
-  tick.Start();
+  tick.Start();Shown+=(s,e)=>Updates(false);
  }
  void UpdateInfo(){v.check=v.c.Check();v.free=Config.Available();}
  protected override void OnPaint(PaintEventArgs e){e.Graphics.ScaleTransform(scale,scale);v.Draw(e.Graphics);}
@@ -429,10 +429,10 @@ class Marcao:Form{
  protected override bool ProcessCmdKey(ref Message m,Keys key){
   if(key==Keys.Tab||key==(Keys.Tab|Keys.Shift)){var ids=v.zones.Select(z=>z.Item2).Distinct().ToList();if(ids.Count>0)v.focus=ids[(ids.IndexOf(v.focus)+(key==Keys.Tab?1:-1)+ids.Count)%ids.Count];Invalidate();return true;}
   if((key==Keys.Enter||key==Keys.Space)&&v.focus>=0){Act(v.focus);return true;}if(key==Keys.Escape){Act(0);return true;}return base.ProcessCmdKey(ref m,key);}
- protected override void OnFormClosing(FormClosingEventArgs e){if(v.busy&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;WindowState=FormWindowState.Minimized;}else v.ReleasePic();base.OnFormClosing(e);}
+ protected override void OnFormClosing(FormClosingEventArgs e){if(installing){e.Cancel=true;return;}if(v.busy&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;WindowState=FormWindowState.Minimized;}else v.ReleasePic();base.OnFormClosing(e);}
  void Act(int id){
   try{
-   v.focus=-1;if(id==91){Close();return;}if(id==90){WindowState=FormWindowState.Minimized;return;}
+   if(installing)return;if(id==86){Updates(true);return;}v.focus=-1;if(id==91){Close();return;}if(id==90){WindowState=FormWindowState.Minimized;return;}
    if(id<7){v.showPix=false;v.page=id;v.note="";UpdateInfo();if(id==0&&v.image==null)v.LoadPic();Invalidate();return;}
    if(v.busy)return;
    var c=v.c;v.note="";
@@ -453,7 +453,7 @@ class Marcao:Form{
     string target=new[]{"https://github.com/ka1qux/clancy-larp/releases/tag/v1.8.2","https://github.com/Androtim/MiniXS-Launcher",Config.PathAt(@"Fonte\Creditos.txt"),Config.PathAt("Instalar Launcher do Marcão.exe")}[id-80];
     Process.Start(new ProcessStartInfo(target){UseShellExecute=true});return;
    }
-   if(id==41){var game=c.game;v.c=c=new Config();c.game=game;v.LoadPic();}
+   if(id==41){resetMenu=true;var game=c.game;v.c=c=new Config();c.game=game;v.LoadPic();}
    if(id>=51&&id<=53){string dir=Config.PathAt(new[]{"Cache","Dados","Registros"}[id-51]);Directory.CreateDirectory(dir);Process.Start(new ProcessStartInfo(dir){UseShellExecute=true});return;}
    c.Save();UpdateInfo();
    if(id==50||id==60){if(v.check!=""){v.page=4;}else if((c.hw.Vram<8||c.hw.vendor=="Outra")&&MessageBox.Show(this,"A placa detectada pode não atender aos requisitos do Clancy. Continuar?",Text,MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes){return;}else Run(id==50);}
@@ -466,7 +466,7 @@ class Marcao:Form{
   string name=prep?"preparo":"partida";
   foreach(string sub in new[]{"Cache","Dados","Registros"})Directory.CreateDirectory(Config.PathAt(sub));
   string path=Config.PathAt("Registros\\"+name+".log");
-  var plan=v.c.Plan(prep,v.free);
+  Config.PreparePad(Config.PathAt(@"bin\sdl"));var plan=v.c.Plan(prep,v.free);string title=v.c.TitleFolder();v.c.Menu(plan,title,resetMenu);resetMenu=false;
   log=new StreamWriter(path,false,Encoding.UTF8);log.AutoFlush=true;
   log.WriteLine("Launcher do Marcão | Clancy 1.8.2 | "+DateTime.Now+" | "+v.c.names[v.c.preset]+" | workers "+plan.EnvironmentVariables["CLANCY_PRELOAD_THREADS"]);
   proc=new Process();proc.StartInfo=plan;proc.OutputDataReceived+=Write;proc.ErrorDataReceived+=Write;
@@ -479,7 +479,7 @@ class Marcao:Form{
    BeginInvoke((Action)delegate{
     proc.Dispose();proc=null;v.busy=false;v.note=code==0?(prep?"Preparação encerrada":"Partida encerrada"):"Falha • veja Ajustes e Registros";
     if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
-    v.LoadPic();UpdateInfo();Invalidate();});
+    try{v.c.ImportMenu(title);}catch{v.note="Confira os ajustes do F10";}v.LoadPic();UpdateInfo();Invalidate();});
   });
   if(!prep){WindowState=FormWindowState.Minimized;v.ReleasePic();}
  }
