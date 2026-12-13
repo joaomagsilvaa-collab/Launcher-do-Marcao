@@ -5,25 +5,36 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Windows.Forms;
 using System.Threading.Tasks;
-using System.Web.Script.Serialization;
+using System.Text.RegularExpressions;
 partial class Marcao {
  const string Repo="joaomagsilvaa-collab/Launcher-do-Marcao";
  public class Asset {public string name{get;set;} public string digest{get;set;} public string browser_download_url{get;set;}}
  public class Release {public string tag_name{get;set;} public Asset[] assets{get;set;}}
  class Client:WebClient {
   protected override WebRequest GetWebRequest(Uri uri){var r=base.GetWebRequest(uri);r.Timeout=12000;return r;}
-  public Client(){Headers["User-Agent"]="Launcher-Marcao/2.1.0";}
+  public Client(){Headers["User-Agent"]="Launcher-Marcao/2.1.1";}
  }
  bool checking,installing,resetMenu;
  public static bool Verified(byte[] bytes,string digest){
   using(var sha=SHA256.Create())return digest=="sha256:"+BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
+ }
+ public static Release Latest(){
+  using(var web=new Client()){
+   web.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+   string manifest=web.DownloadString("https://github.com/"+Repo+"/releases/latest/download/SHA256SUMS.txt");
+   var version=Regex.Match(manifest,@"(?im)^[a-f0-9]{64} +Instalar-Launcher-do-Marcao-(\d+\.\d+\.\d+)\.exe\r?$");
+   var hash=Regex.Match(manifest,@"(?im)^([a-f0-9]{64}) +Launcher-Marcao\.exe\r?$");
+   if(!version.Success||!hash.Success)throw new InvalidDataException();
+   string tag="v"+version.Groups[1].Value;
+   return new Release{tag_name=tag,assets=new[]{new Asset{name="Launcher-Marcao.exe",digest="sha256:"+hash.Groups[1].Value.ToLowerInvariant(),browser_download_url="https://github.com/"+Repo+"/releases/download/"+tag+"/Launcher-Marcao.exe"}}};
+  }
  }
  async void Updates(bool manual){
   if(checking||v.busy)return;
   checking=true;
   try{
    if(manual){v.note="Consultando GitHub…";Invalidate();}
-   var rel=await Task.Run(()=>{using(var web=new Client())return new JavaScriptSerializer().Deserialize<Release>(web.DownloadString("https://api.github.com/repos/"+Repo+"/releases/latest"));});
+   var rel=await Task.Run(()=>Latest());
    if(IsDisposed||v.busy)return;
    Version next;
    if(!Version.TryParse(rel.tag_name.TrimStart('v'),out next))throw new InvalidDataException();

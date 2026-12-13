@@ -1,4 +1,4 @@
-Launcher do Marcão • 2.1.0
+Launcher do Marcão • 2.1.1
 Interface independente para Clancy. O nome dos projetos abaixo indica a origem ou referência, sem sugerir parceria.
 
 Clancy 1.8.2 — motor, opções de processo e referência para os hashes do instalador

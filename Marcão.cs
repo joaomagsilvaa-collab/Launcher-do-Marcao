@@ -12,7 +12,7 @@ using System.Text;
 using System.Reflection;
 [assembly:AssemblyTitle("Launcher do Marcão")]
 [assembly:AssemblyProduct("Launcher do Marcão")]
-[assembly:AssemblyVersion("2.1.0.0")]
+[assembly:AssemblyVersion("2.1.1.0")]
 class Hardware {
  public string gpu="GPU não identificada",cpu="Processador",vendor="Outra"; public int ram,mb;
  public bool Intel {get{return vendor=="Intel";}}
@@ -284,7 +284,7 @@ class Surface {
  T(nav[i],67,y-1,136,45,15,i==page?orange:white,i==page);}
  R(27,489,163,1,line);T("SEU COMPUTADOR",25,506,184,24,11,dim,true);
  T(c.hw.gpu,25,536,190,24,14,white,true);T(c.hw.cpu,25,562,186,22,13,grey);T(c.hw.Summary,25,586,190,22,11,grey);
- T("MARCÃO   /   2.1.0",25,642,178,25,12,dim,true);
+ T("MARCÃO   /   2.1.1",25,642,178,25,12,dim,true);
  T("Launcher do Marcão",254,0,340,47,14,grey,true);
  Hit(90,966,0,47,47);Hit(91,1013,0,47,47);
  if(Hot(90))R(966,0,47,47,line);if(Hot(91))R(1013,0,47,47,"A13727");
@@ -341,7 +341,7 @@ class Surface {
  ControlRow(4,121,"Correção do clima","Experimental. Use se o clima parar de mudar.",On(c.weather),false);
  ControlRow(5,122,"Idioma do motor","Altera os menus do Clancy, sem mudar o idioma do jogo.",c.langs[c.language]);
  }else if(page==6){
- Header("Sobre o launcher","Versão 2.1.0   /   Windows x64   /   Confira os requisitos de DirectX 12 do Clancy.");
+ Header("Sobre o launcher","Versão 2.1.1   /   Windows x64   /   Confira os requisitos de DirectX 12 do Clancy.");
  Row(0,"João Pedro","@joao.pedromag","Desenvolvedor do Launcher do Marcão  •  Instagram",84);
  Row(1,"Apoiar via Pix",pix==""?"Pedir pelo Instagram":showPix?"Copiar chave":"Mostrar chave",pix==""?"Contribuição opcional. Peça a chave ao desenvolvedor.":showPix?pix:"Confira o destinatário no aplicativo do banco antes de pagar.",85);
  Row(2,"Clancy 1.8.2","Ver projeto","Motor de compatibilidade e compilação de pipelines.",80);

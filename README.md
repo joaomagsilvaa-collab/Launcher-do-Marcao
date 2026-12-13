@@ -2,13 +2,13 @@
 
 Launcher independente em português para Windows x64, com perfis para **AMD Radeon, NVIDIA GeForce e Intel Arc**. Configura e inicia o [Clancy 1.8.2](https://github.com/ka1qux/clancy-larp/releases/tag/v1.8.2). É uma interface para o motor original, sem alterações no binário do Clancy.
 
-[**Baixar para Windows x64 · v2.1.0**](https://github.com/joaomagsilvaa-collab/Launcher-do-Marcao/releases/download/v2.1.0/Instalar-Launcher-do-Marcao-2.1.0.exe) · [Releases](https://github.com/joaomagsilvaa-collab/Launcher-do-Marcao/releases) · [Notas da versão](CHANGELOG.md) · [Créditos](Creditos.txt)
+[**Baixar para Windows x64 · v2.1.1**](https://github.com/joaomagsilvaa-collab/Launcher-do-Marcao/releases/download/v2.1.1/Instalar-Launcher-do-Marcao-2.1.1.exe) · [Releases](https://github.com/joaomagsilvaa-collab/Launcher-do-Marcao/releases) · [Notas da versão](CHANGELOG.md) · [Créditos](Creditos.txt)
 
 ![Início do Launcher do Marcão](inicio.png)
 
 ## Instalação
 
-1. Em **Releases**, baixe `Instalar-Launcher-do-Marcao-2.1.0.exe`. Confira o SHA-256 em `SHA256SUMS.txt`. A compilação não tem assinatura digital.
+1. Em **Releases**, baixe `Instalar-Launcher-do-Marcao-2.1.1.exe`. Confira o SHA-256 em `SHA256SUMS.txt`. A compilação não tem assinatura digital.
 2. Escolha uma pasta nova em uma unidade local. O instalador baixa o Clancy, o DirectX 12 Agility, o AMD FidelityFX, o Intel XeSS e, se selecionado, o NVIDIA DLSS. Ele verifica cada pacote com SHA-256 e oferece um atalho opcional. Reserve aproximadamente 700 MB além do espaço do jogo e do cache.
 3. Abra **Launcher do Marcão** e clique em **Selecionar pasta**. Aponte para a pasta que contém `game_scarlett_master.exe` em sua cópia compatível do jogo.
 4. Em **Gráficos**, escolha **Aplicar recomendado**. O botão **Jogar** inicia o motor. A primeira partida pode demorar enquanto os shaders são preparados.
@@ -18,7 +18,7 @@ O download não inclui o jogo, saves, caches de outros usuários ou arquivos de 
 
 ## F10 e controles
 
-A versão 2.1.0 inclui a SDL 3.4.22 para controles. Antes de iniciar o motor, o launcher verifica e prepara a biblioteca e a licença em bin\sdl. A compilação baixa o pacote oficial e verifica seu SHA-256.
+A versão 2.1.1 inclui a SDL 3.4.22 para controles. Antes de iniciar o motor, o launcher verifica e prepara a biblioteca e a licença em bin\sdl. A compilação baixa o pacote oficial e verifica seu SHA-256.
 
 - Na partida, pressione **F10**. Use as setas, Enter, Esc e Tab ou o direcional, A/B (✕/○) e os botões de ombro. O menu do Clancy aceita o controle depois de aberto. A janela do launcher usa teclado e mouse.
 - Para reconhecer o controle, deixe **Dispositivo de entrada** e **Ícones de botões** em **Automático** e pressione um botão. A identificação é feita pelo Clancy. Se um programa apresentar o controle PlayStation como Xbox, escolha os ícones PlayStation manualmente.
@@ -29,7 +29,7 @@ A versão 2.1.0 inclui a SDL 3.4.22 para controles. Antes de iniciar o motor, o 
 
 A partir da versão 2.1.0, o launcher consulta a última release estável do GitHub ao abrir. Também é possível clicar em **Ajustes → Ver atualizações**. Com sua confirmação, ele baixa Launcher-Marcao.exe do repositório, compara SHA-256 e versão, mantém uma cópia .anterior e troca somente o launcher. Reabra para usar a nova versão. A consulta exige internet e não bloqueia o uso offline.
 
-Na versão 2.0.0, feche o launcher e o jogo, guarde uma cópia do executável e substitua apenas Launcher do Marcão.exe pelo arquivo Launcher-Marcao.exe renomeado. Para uma instalação nova, use o instalador. Os executáveis não têm assinatura digital.
+Nas versões 2.0.0 e 2.1.0, feche o launcher e o jogo, guarde uma cópia do executável e substitua apenas Launcher do Marcão.exe pelo arquivo Launcher-Marcao.exe renomeado. Para uma instalação nova, use o instalador. Os executáveis não têm assinatura digital.
 
 ## Compatibilidade
 

@@ -1,3 +1,6 @@
+# Versão 2.1.1
+A busca de versões consulta SHA256SUMS.txt diretamente na release estável para evitar o limite de consultas da API pública do GitHub.
+
 # Versão 2.1.0
 ## F10 e controles
 
